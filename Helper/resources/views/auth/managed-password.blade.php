@@ -110,7 +110,7 @@
                                 type="password"
                                 name="password"
                                 required
-                                {{ ($needsSignature ?? false) ? '' : 'autofocus' }}
+                                :autofocus="! ($needsSignature ?? false)"
                                 autocomplete="new-password"
                                 placeholder="••••••"
                                 :class="$errors->has('password') ? 'login-input login-input--error' : 'login-input'"

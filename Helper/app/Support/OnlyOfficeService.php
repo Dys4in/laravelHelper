@@ -20,9 +20,13 @@ use RuntimeException;
  */
 class OnlyOfficeService
 {
+    
+    public const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+    public const XLSM_MIME = 'application/vnd.ms-excel.sheet.macroEnabled.12';  
+
     public const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-    public const XLSM_MIME = 'application/vnd.ms-excel.sheet.macroEnabled.12';
 
 /** 'docx' (Word), 'xlsx' o 'xlsm' (Excel), según la extensión del archivo guardado. */
     public static function extensionOf(?string $path): string
@@ -41,10 +45,10 @@ class OnlyOfficeService
 
     public static function mimeFor(string $extension): string
     {
-        return match ($extension) {
-            'xlsx' => self::XLSX_MIME,
-            'xlsm' => self::XLSM_MIME,
-            default => self::DOCX_MIME,
+        return match (strtolower(ltrim($extension, '.'))) {
+        'xlsx' => self::XLSX_MIME,
+        'xlsm' => self::XLSM_MIME,
+        default => self::DOCX_MIME,
         };
     }
 
@@ -159,7 +163,7 @@ class OnlyOfficeService
 
         // Complemento de herramientas del editor (se incorpora antes de firmar el JWT).
         // Se omite en modo lectura para respetar permisos.
-        if ($mode !== 'view' && $extension === 'docx') {
+        if ($mode !== 'view' && in_array($extension, ['docx', 'xlsx', 'xlsm'], true)) {
             $config['editorConfig']['plugins'] = array_merge(
                 $config['editorConfig']['plugins'] ?? [],
                 [

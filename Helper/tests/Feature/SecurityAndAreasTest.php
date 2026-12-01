@@ -416,8 +416,9 @@ it('does not let a coordinator create privileged users or users outside their ar
     $this->get(route('admin.areas.index'))->assertForbidden();
 });
 
-it('lets coordinators edit documents from their areas with review disabled', function () {
+it('lets coordinators and admins edit in-process documents, not completed ones', function () {
     $coordinator = modWith($this->a, $this->b);
+    $admin = User::factory()->create(['role' => UserRole::Admin, 'status' => 'active', 'area_id' => $this->c->id]);
     $document = docIn($this->a);
     $foreign = docIn($this->c);
     $owner = $document->user;
@@ -429,6 +430,9 @@ it('lets coordinators edit documents from their areas with review disabled', fun
     expect($coordinator->can('edit', $document))->toBeTrue()
         ->and($coordinator->can('edit', $foreign))->toBeFalse()
         ->and($coordinator->can('edit', $completed))->toBeFalse()
+        ->and($admin->can('edit', $document))->toBeTrue()
+        ->and($admin->can('edit', $foreign))->toBeTrue()
+        ->and($admin->can('edit', $completed))->toBeFalse()
         ->and($coordinator->can('review', $document))->toBeFalse()
         ->and($owner->can('edit', $document))->toBeTrue()
         ->and($peer->can('edit', $document))->toBeFalse();

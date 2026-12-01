@@ -104,7 +104,7 @@
 </head>
 
 <body class="hp-body h-full overflow-hidden">
-  <main id="editorStage" class="editor-stage{{ $mode === 'edit' && ! ($isSheet ?? false) ? ' side-visible' : '' }}">
+  <main id="editorStage" class="editor-stage{{ $mode === 'edit' ? ' side-visible' : '' }}">
     <div class="editor-main">
 
     <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4">
@@ -130,7 +130,7 @@
         <i class="bi {{ $isSheet ? 'bi-file-earmark-excel' : 'bi-file-earmark-word' }}" aria-hidden="true"></i><span class="hidden sm:inline">Descargar {{ $isSheet ? 'Excel' : 'Word' }}</span>
       </a>
       @endcan
-      @if ($mode === 'edit' && ! ($isSheet ?? false))
+      @if ($mode === 'edit')
       <button id="editorSideToggle" type="button" aria-controls="editorRightSidebar" aria-expanded="true"
               class="hp-btn-outline flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
         <i class="bi bi-layout-sidebar-reverse" aria-hidden="true"></i><span class="hidden sm:inline">Herramientas</span>
@@ -154,7 +154,7 @@
       </div>
       </section>
     </div>
-    @if ($mode === 'edit' && ! ($isSheet ?? false))
+    @if ($mode === 'edit')
     <div id="editorSideBackdrop" class="editor-side-backdrop" aria-hidden="true"></div>
       <aside id="editorRightSidebar" class="editor-side hp-sidebar" aria-label="Herramientas del editor">
         <div class="editor-side-head">
@@ -163,14 +163,16 @@
             <span class="hp-brand-text"><span class="hp-brand-title">HELPER</span><span class="hp-brand-sub">Docs maker</span></span>
           </a>
         </div>
+        @if (! ($isSheet ?? false))
         <div class="helper-tools-tabs" role="tablist" aria-label="Herramientas del editor">
           <button id="helperTabReusable" class="helper-tools-tab" role="tab" aria-selected="true" aria-controls="helperPaneReusable" data-pane="helperPaneReusable" type="button"><i class="bi bi-bookmark-plus" aria-hidden="true"></i> Textos</button>
           <button id="helperTabImages" class="helper-tools-tab" role="tab" aria-selected="false" aria-controls="helperPaneImages" data-pane="helperPaneImages" type="button"><i class="bi bi-image" aria-hidden="true"></i> Imágenes</button>
         </div>
+        @endif
         <div id="helperBridgeStatus" class="helper-tool-status" role="status" aria-live="polite">Conectando con OnlyOffice…</div>
         <section id="helperPaneReusable" class="helper-tool-panel" role="tabpanel" aria-labelledby="helperTabReusable">
           <h2 class="helper-tools-title">Contenido reutilizable</h2>
-          <p class="helper-tool-hint">Selecciona un texto dentro de OnlyOffice y pulsa «Capturar selección». Guárdalo con un nombre para insertarlo en otros documentos.</p>
+          <p class="helper-tool-hint">Selecciona texto en OnlyOffice y pulsa «Capturar selección». Guárdalo para insertarlo en otros documentos.</p>
           <button id="helperCapture" type="button" class="helper-tool-btn helper-tool-secondary" @if($mode === 'view') disabled @endif><i class="bi bi-text-paragraph" aria-hidden="true"></i> Capturar selección</button>
           <label class="helper-tool-label" for="helperSnippetTitle">Nombre del contenido</label>
           <input class="helper-tool-field" id="helperSnippetTitle" maxlength="100" placeholder="Ej. Introducción de informe" @if($mode === 'view') disabled @endif>
@@ -181,6 +183,7 @@
           <input class="helper-tool-field" id="helperSnippetSearch" type="search" placeholder="Buscar contenido…">
           <div id="helperSnippetList" aria-live="polite"><p class="helper-tool-hint">Cargando fragmentos…</p></div>
         </section>
+        @if (! ($isSheet ?? false))
         <section id="helperPaneImages" class="helper-tool-panel" role="tabpanel" aria-labelledby="helperTabImages" hidden>
           <h2 class="helper-tools-title">Organizador de evidencias</h2>
           <p class="helper-tool-hint">Sube varias fotos o pega una captura. HELPER mantiene su proporción y calcula un tamaño seguro para la página.</p>
@@ -214,6 +217,7 @@
           <button id="helperImageClear" class="helper-tool-btn helper-tool-secondary" type="button">Vaciar lista</button>
           <p class="helper-tool-hint">Se inserta un bloque en la posición del cursor. Puedes ordenar las imágenes antes de insertarlas. Las cuadrículas comienzan en una página nueva y se agrupan hasta cuatro fotos por página; el tamaño respeta la proporción de cada imagen.</p>
         </section>
+        @endif
       </aside>
     @endif
   </main>
@@ -252,16 +256,17 @@
       box.classList.add('flex');
     };
   </script>
-  @if ($mode === 'edit' && ! ($isSheet ?? false))
+  @if ($mode === 'edit')
   <script>
     window.helperEditorSettings = {
       enabled: @json($mode !== 'view'),
+      isSheet: @json((bool) ($isSheet ?? false)),
       listUrl: @json(route('editor.reusable.index')),
       storeUrl: @json(route('editor.reusable.store')),
       deleteBaseUrl: @json(url('/editor/reusable')),
     };
   </script>
-  <script src="{{ asset('helper-editor-plugin/sidebar.js') . '?v=5' }}" defer></script>
+  <script src="{{ asset('helper-editor-plugin/sidebar.js') . '?v=6' }}" defer></script>
   @endif
   <script src="{{ $apiUrl }}" onerror="window.__ooFailed()"></script>
   <script>

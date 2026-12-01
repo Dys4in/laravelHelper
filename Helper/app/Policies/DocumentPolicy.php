@@ -34,14 +34,18 @@ class DocumentPolicy
     }
 
     /**
-     * Editar: el CREADOR o el coordinador de su área, mientras no esté completado.
+     * Editar: admin o coordinador de su área pueden editar cualquier documento en proceso;
+     * el creador también puede editar el suyo mientras no esté completado.
      */
     public function edit(User $user, Document $document): bool
     {
-        return $this->view($user, $document)
-            && ! $document->isCompleted()
-            && ($document->user_id === $user->id
-                || ($user->hasRole('mod') && $user->hasArea($document->area_id)));
+        if ($document->isCompleted()) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || $document->user_id === $user->id
+            || ($user->hasRole('mod') && $user->hasArea($document->area_id));
     }
 
     /** El modo revisión está desactivado: cualquier documento accesible se abre para editar o solo leer. */

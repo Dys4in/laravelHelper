@@ -10,6 +10,7 @@
   $canDelete = auth()->user()->can('delete', $doc);
   $canEdit = auth()->user()->can('edit', $doc);
   $openLabel = $canEdit ? 'Abrir en el editor' : 'Ver documento';
+  $isSheet = \App\Support\OnlyOfficeService::isSheet(\App\Support\OnlyOfficeService::extensionOf($doc->file_path));
   $search = implode(' ', array_filter([$doc->code, $doc->title, $doc->user?->name, $doc->area?->name, $doc->template_name ?: $doc->template?->name]));
 @endphp
 
@@ -17,7 +18,7 @@
   <div class="hp-card-body">
     <div class="hp-card-row">
       <span class="hp-badge hp-badge--{{ $doc->status }}" data-badge>{{ $doc->statusLabel() }}</span>
-      <span class="hp-card-icon" aria-hidden="true"><i class="bi bi-file-earmark-word"></i></span>
+      <span class="hp-card-icon {{ $isSheet ? 'hp-card-icon--sheet' : '' }}" aria-hidden="true"><i class="bi {{ $isSheet ? 'bi-file-earmark-excel' : 'bi-file-earmark-word' }}"></i></span>
     </div>
 
     <div class="hp-card-details">
@@ -64,7 +65,6 @@
     <div class="hp-card-foot">
       <div class="hp-card-downloads">
         {{-- PDF solo cuando esté completado; Word/Excel en cualquier estado. --}}
-        @php $isSheet = \App\Support\OnlyOfficeService::isSheet(\App\Support\OnlyOfficeService::extensionOf($doc->file_path)); @endphp
         @can('download', $doc)
           <a href="{{ route('documents.download', $doc) }}" class="hp-btn-outline">
             <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF

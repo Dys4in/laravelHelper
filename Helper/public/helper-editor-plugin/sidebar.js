@@ -2,9 +2,10 @@
 (() => {
   'use strict';
   const channel = 'helper-editor-v1';
-  const cfg = window.helperEditorSettings;
+  const cfg = window.helperEditorSettings || {};
   const $ = id => document.getElementById(id);
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+  const isSheet = !!cfg.isSheet;
   let bridge = null;
   let fragments = [];
   let images = [];
@@ -12,8 +13,10 @@
   const MAX_IMAGES = 8;
   const pending = new Map();
   const status = (message, error = false) => {
-    $('helperBridgeStatus').textContent = message;
-    $('helperBridgeStatus').style.color = error ? '#b91c1c' : '#6b6d85';
+    const el = $('helperBridgeStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = error ? '#b91c1c' : '#6b6d85';
   };
 
   document.querySelectorAll('[data-pane]').forEach(tab => {
@@ -31,8 +34,8 @@
     const m = event.data;
     if (m.type === 'ready') {
       bridge = event.source;
-      status('✓ Herramientas conectadas a OnlyOffice');
-      updatePageGeometry();
+      status('Herramientas conectadas a OnlyOffice');
+      if (!isSheet) updatePageGeometry();
     }
     if (['result', 'failure'].includes(m.type)) {
       // Validar que la respuesta proceda del iframe registrado.
@@ -172,6 +175,11 @@
   const layoutField = $('helperImageLayout');
   const previewLayout = $('helperImageLayoutPreview');
   function announce(message, isError = false) { status(message, isError); }
+
+  if (isSheet) {
+    // En Excel solo se usa la pestaña Textos; omitir wiring de imágenes.
+    ['helperImageFile','helperImageLayout','helperImageSpace','helperImageDrop','helperPasteScreenshot','helperInsertImage','helperImageClear','helperImageAlign','helperImageCaption'].forEach(id => { if ($(id)) $(id).disabled = true; });
+  } else {
 
   async function decodeFile(file) {
     const objectUrl = URL.createObjectURL(file);
@@ -361,6 +369,7 @@
     finally{button.disabled=!cfg.enabled;}
   });
   renderImages();
+  }
 
   loadSnippets();
   setTimeout(() => { if (!bridge) status('Complemento sin conexión: comprueba su instalación y acceso a la API de OnlyOffice.', true); }, 12000);

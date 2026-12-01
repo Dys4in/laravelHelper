@@ -40,7 +40,28 @@
             } else if (message.action === 'pasteText') {
                 const content = String(message.payload?.content || '').slice(0, 20000);
                 if (!content) throw new Error('El texto está vacío.');
-                await execute('PasteText', [content]);
+                const editorType = window.Asc?.plugin?.info?.editorType;
+                if (editorType === 'cell') {
+                    window.Asc.scope = window.Asc.scope || {};
+                    window.Asc.scope.helperText = content;
+                    await new Promise((resolve, reject) => {
+                        try {
+                            window.Asc.plugin.callCommand(function () {
+                                var ws = Api.GetActiveSheet();
+                                if (!ws) throw new Error('No hay hoja activa.');
+                                var range = ws.GetSelection();
+                                if (range) { range.SetValue(Asc.scope.helperText); return true; }
+                                ws.GetActiveCell().SetValue(Asc.scope.helperText);
+                                return true;
+                            }, false, true, r => {
+                                if (r?.onlyoffice_id_error_message) reject(new Error(r.onlyoffice_id_error_message));
+                                else resolve(r);
+                            });
+                        } catch (e) { reject(e); }
+                    });
+                } else {
+                    await execute('PasteText', [content]);
+                }
             } else if (message.action === 'pageGeometry') {
                 result = await new Promise((resolve,reject) => {
                     try {

@@ -50,7 +50,10 @@
 
   <section class="hp-docs-grid" aria-label="Lista de plantillas">
     @forelse ($templates as $t)
-      @php $manage = $me->can('manage', $t); @endphp
+      @php
+        $manage = $me->can('manage', $t);
+        $tplSheet = \App\Support\OnlyOfficeService::isSheet(\App\Support\OnlyOfficeService::extensionOf($t->file_path));
+      @endphp
 
       <article class="hp-card">
         <div class="hp-card-body">
@@ -60,7 +63,7 @@
             @else
               <span class="hp-badge hp-badge--draft">{{ $t->area?->name ?? 'general' }}</span>
             @endif
-            <i class="bi {{ \App\Support\OnlyOfficeService::extensionOf($t->file_path) === 'xlsx' ? 'bi-file-earmark-excel' : 'bi-file-earmark-word' }} text-xl text-brand" aria-hidden="true"></i>
+            <span class="hp-card-icon {{ $tplSheet ? 'hp-card-icon--sheet' : '' }}" aria-hidden="true"><i class="bi {{ $tplSheet ? 'bi-file-earmark-excel' : 'bi-file-earmark-word' }}"></i></span>
           </div>
 
           <div class="hp-card-details">
