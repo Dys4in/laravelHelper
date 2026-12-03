@@ -135,7 +135,10 @@
             <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $dot }}"></span>
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm text-gray-900">{{ $log->description }}</span>
-              <span class="block truncate text-xs text-gray-500">{{ $log->user_name ?? 'Sin sesión' }} · {{ \App\Models\AuditLog::eventLabel($log->event) }}</span>
+              @if ($log->documentCode())
+                <span class="block truncate text-xs font-semibold text-gray-500">{{ $log->documentCode() }}</span>
+              @endif
+              <span class="block truncate text-xs text-gray-500">{{ $log->user_name ?? 'Sin sesión' }} �� {{ \App\Models\AuditLog::eventLabel($log->event) }}</span>
             </span>
             <span class="shrink-0 text-[11px] text-gray-400">{{ $log->created_at->locale('es')->diffForHumans(short: true) }}</span>
           </li>

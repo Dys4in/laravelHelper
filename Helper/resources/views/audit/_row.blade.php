@@ -31,6 +31,9 @@
 
   <td class="px-4 py-3 align-top">
     <p class="text-gray-900">{{ $log->description }}</p>
+    @if ($log->documentCode())
+      <p class="mt-0.5 text-xs font-semibold text-gray-500">{{ $log->documentCode() }}</p>
+    @endif
 
     @php $changes = $log->changes(); @endphp
     @if (! empty($changes))

@@ -86,6 +86,24 @@ class AuditLog extends Model
         return $this->belongsTo(Area::class)->withTrashed();
     }
 
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'auditable_id')->withTrashed();
+    }
+
+    public function documentCode(): ?string
+    {
+        if ($this->auditable_type !== 'document' || ! $this->auditable_id) {
+            return null;
+        }
+
+        $year = $this->relationLoaded('document') && $this->document
+            ? ($this->document->created_at?->format('Y') ?? $this->created_at?->format('Y') ?? now()->format('Y'))
+            : ($this->created_at?->format('Y') ?? now()->format('Y'));
+
+        return sprintf('DOC-%s-%06d', $year, $this->auditable_id);
+    }
+
     /** @param  array{q?:?string,module?:?string,user?:?string,area?:?string,from?:?string,to?:?string}  $f */
     public function scopeFiltered(Builder $query, array $f): Builder
     {

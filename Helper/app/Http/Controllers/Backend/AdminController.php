@@ -47,7 +47,7 @@ class AdminController extends Controller
             'maxPerDay' => max(1, (int) $days->max('total')),
             'areas' => $this->areasWithCounts(),
             'recentDocuments' => Document::query()->with(['user', 'area'])->latest()->limit(6)->get(),
-            'recentActivity' => AuditLog::query()->with('area')->latest('id')->limit(8)->get(),
+            'recentActivity' => AuditLog::query()->with(['area', 'document'])->latest('id')->limit(8)->get(),
         ]);
     }
 

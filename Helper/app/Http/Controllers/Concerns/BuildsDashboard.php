@@ -61,6 +61,7 @@ trait BuildsDashboard
     protected function recentActivity(?int $areaId = null, int $limit = 8): Collection
     {
         return AuditLog::query()
+            ->with('document')
             ->when($areaId !== null, fn ($q) => $q->where('area_id', $areaId))
             ->latest('id')
             ->limit($limit)

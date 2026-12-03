@@ -1,4 +1,4 @@
-<section class="space-y-6">
+<section class="flex h-full flex-col gap-6">
     <header class="flex items-start gap-3">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-lg text-brand">
             <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
@@ -14,7 +14,7 @@
         </div>
     </header>
 
-    <form method="post" action="{{ route('profile.update') }}" class="max-w-2xl space-y-5">
+    <form method="post" action="{{ route('profile.update') }}" class="flex flex-1 flex-col gap-5">
         @csrf
         @method('patch')
 
@@ -57,7 +57,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
             <p class="text-xs text-gray-500">Los cambios se aplican de inmediato.</p>
             <button type="submit" class="hp-btn-outline">
                 <i class="bi bi-check2 mr-2" aria-hidden="true"></i>

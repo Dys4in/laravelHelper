@@ -5,9 +5,9 @@
     <p class="hp-overview-sub">Consulta los datos de tu cuenta y actualiza tu información personal.</p>
   </header>
 
-  <div class="grid items-start gap-6 lg:grid-cols-2">
+  <div class="grid gap-6 lg:grid-cols-2">
     {{-- Perfil --}}
-    <section class="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <section class="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       <div class="flex items-start gap-4">
         <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-400 via-brand to-purple-700 text-2xl font-bold text-white shadow-md ring-4 ring-brand-soft">
           {{ $user->initial }}
@@ -63,7 +63,7 @@
         </dl>
       </div>
 
-      <p class="pt-6 text-xs leading-relaxed text-gray-400">
+      <p class="mt-auto pt-6 text-xs leading-relaxed text-gray-400">
         La firma GMP se muestra en Información personal y no se puede editar. El correo electrónico se gestiona desde la administración del sistema.
       </p>
     </section>

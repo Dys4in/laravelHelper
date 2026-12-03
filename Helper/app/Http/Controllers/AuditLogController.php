@@ -19,7 +19,7 @@ class AuditLogController extends Controller
         $filters = $this->filters($request);
 
         $logs = AuditLog::query()
-            ->with('area')
+            ->with(['area', 'document'])
             ->filtered($filters)
             ->latest('id')
             ->paginate(25)
